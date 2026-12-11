@@ -1,0 +1,14 @@
+{
+  "pins": [
+    {
+      "identity": "swift-service-lifecycle",
+      "kind": "remoteSourceControl",
+      "location": "https://github.com/swift-server/swift-service-lifecycle.git",
+      "state": {
+        "revision": "a18ee16b8039866fd919bdb4e8e906882d4ecc75",
+        "version": "2.13.0"
+      }
+    }
+  ],
+  "version": 3
+}

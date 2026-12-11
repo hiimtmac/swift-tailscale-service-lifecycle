@@ -1,0 +1,12 @@
+# LeakSanitizer suppressions for this package's ASan run (applied by the core's
+# scripts/validation-swift.py to this package only).
+#
+# swift-certificates loads the system trust roots once per process into a static
+# cache, CertificateStore.cachedSystemTrustRootsFuture, and keeps it for the
+# process lifetime. Its BoringSSL RSA and EC public keys sit behind opaque
+# pointers that LeakSanitizer cannot trace, so the cache and the key storage it
+# owns are reported as leaks at exit. No project frame allocates or holds them.
+# Remove this suppression when a reviewed swift-certificates release no longer
+# reports the cache under ASan. The pattern omits the mangled name's leading `$`,
+# which suppression syntax reads as an end-of-name anchor.
+leak:s4X50916CertificateStoreV28cachedSystemTrustRootsFuture

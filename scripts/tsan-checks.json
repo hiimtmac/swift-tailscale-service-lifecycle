@@ -1,0 +1,18 @@
+{
+  "description": "Objects the core's TSan runner verifies for this package, beyond the checks shared by every adapter: [module, object file, instrumented]. \"package\" applies to this package's own suite; \"validation\" maps each of its validation or benchmark packages to its checks.",
+  "package": [
+    ["TailscaleServiceLifecycle", "NodeService.swift.o", true],
+    ["TailscaleServiceLifecycle", "ProxyService.swift.o", true],
+    ["TailscaleServiceLifecycle", "ServiceReadiness.swift.o", true],
+    ["TailscaleServiceLifecycle", "ClientLifetime.swift.o", true],
+    ["TailscaleServiceLifecycle", "ServiceGroup+RunUntilComplete.swift.o", true],
+    ["ServiceLifecycle", "ServiceGroup.swift.o", true],
+    ["Tailscale", "TailscaleNode.swift.o", true],
+    ["TailscaleProxy", "ProxyEndpoint.swift.o", true],
+    ["TailscaleServiceLifecycleTests", "LifecycleTests.swift.o", true],
+    ["TailscaleServiceLifecycleTests", "ClientServiceTests.swift.o", true],
+    ["TailscaleServiceLifecycleTests", "ReadinessTests.swift.o", true],
+    ["TailscaleServiceLifecycleTests", "NodeServiceTests.swift.o", true],
+    ["TailscaleServiceLifecycleTests", "ClientLifetimeTests.swift.o", true]
+  ]
+}
