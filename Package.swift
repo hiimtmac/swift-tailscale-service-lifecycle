@@ -72,8 +72,9 @@ let package = Package(
 				.product(name: "PlatformFoundation", package: "swift-tailscale"),
 				.product(name: "Tailscale", package: "swift-tailscale"),
 				.product(name: "TailscaleHTTPS", package: "swift-tailscale"),
-				.product(name: "TailscaleNIO", package: "swift-tailscale"),
 				.product(name: "TailscaleProxy", package: "swift-tailscale"),
+				.product(name: "Logging", package: "swift-log"),
+				.product(name: "ServiceLifecycle", package: "swift-service-lifecycle"),
 			],
 			swiftSettings: languageSettings
 		),
