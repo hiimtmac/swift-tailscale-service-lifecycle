@@ -8,27 +8,23 @@ A server process usually owns one node and several things that depend on it: an 
 
 ## Server and shared-node composition
 
-`HTTPServerService(node:server:on:)` (from `TailscaleHummingbird`) adapts a `TailscaleHummingbird` `HTTPServer` to `Service`. It owns one listener run, its readiness and the requests it accepted; the node and event-loop group stay independently owned.
-
-- Its asynchronous `endpoint` waits for the listener to bind, is shared by any number of waiters, rethrows a startup failure and throws after the service stops. Cancelling a waiter does not stop the service.
-- Copies share one lifetime. A rejected duplicate `run()` cannot finish or cancel the active owner's readiness.
-- Explicit `shutdown()` withdraws readiness, stops accepting, cancels requests and joins cleanup, even when its caller is cancelled.
+A Hummingbird `Application` is itself a `Service` that runs its own service group. With `TailscaleHummingbird`'s `.tailscale(node:port:)` server, add the node and the other owners below to the application with `addServices(_:)`: the application starts them before its server and, on graceful shutdown, stops the server first. The server's `onListening` callback reports each bound endpoint; the node and event-loop group stay independently owned.
 
 Register services in this order:
 
 1. ``NodeService``.
 2. ``ManagedCertificateService``, for servers that use a managed certificate.
 3. Forwarding or ``ProxyService``.
-4. Listeners such as `HTTPServerService`.
+4. Listeners such as a Hummingbird `Application`, or its server when the services above are added to it.
 5. Request producers.
 
 Producers must await both node enrollment and listener readiness. On shutdown the order reverses: producers stop new work and finish or cancel their finite requests; client owners close their pools; the HTTP listener cancels and joins accepted requests; certificate renewal, forwarding and the node stop. Stopping the certificate before its servers would make them reject new handshakes. Event loops close after their service scopes return.
 
-By default HTTP shutdown cancels; it does not promise to finish arbitrary remote requests after the listener stops. `HTTPServerService(node:server:on:gracefulShutdownTimeout:)` drains instead: idle keep-alive connections close at once, busy ones after their current response, new connections are closed without a response, and whatever is still open when the timeout ends is cancelled. Explicit `shutdown()` always cancels. A producer that must drain its own finite work does so before returning, which keeps the server alive until then.
+By default HTTP shutdown cancels; it does not promise to finish arbitrary remote requests after the listener stops. The Hummingbird server's `gracefulShutdownTimeout:` drains instead: idle keep-alive connections close at once, busy ones after their current response, new connections are closed without a response, and whatever is still open when the timeout ends is cancelled. Cancelling the application always cancels at once. A producer that must drain its own finite work does so before returning, which keeps the server alive until then.
 
-## Signals and expected cancellation
+## Signals
 
-`../swift-tailscale-hummingbird/Validation/HummingbirdHello` uses this order with SIGINT and SIGTERM. Its application work runs in a child task. After the nested group has joined, the expected `CancellationError` is normalized inside that cancelled task, so the outer signal-handling task exits with status 0. Enrollment cancellation follows the same rule; other errors propagate.
+`../swift-tailscale-hummingbird/Validation/HummingbirdHello` uses this order with SIGINT and SIGTERM: the node is one of its `Application`'s services, and `runService()` shuts the server down before the node. Expected cancellation ends the server without an error; other errors propagate.
 
 ## gRPC in a service group
 

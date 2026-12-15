@@ -10,7 +10,7 @@ Swift Service Lifecycle runs an application as a `ServiceGroup` of `Service` val
 
 Use the `TailscaleServiceLifecycle` product from the local `swift-tailscale-service-lifecycle` package. It depends on core (`Tailscale`, `TailscaleProxy` and `TailscaleHTTPS`) and Swift Service Lifecycle, with no Hummingbird or AsyncHTTPClient dependency.
 
-`HTTPClientService` belongs to `TailscaleAsyncHTTPClient`, and `HTTPServerService` belongs to `TailscaleHummingbird`. Import the framework adapter to use its wrapper; those packages depend on this generic lifecycle package. Register node/proxy owners before framework services so reverse-order shutdown joins requests before closing their dependencies.
+`HTTPClientService` belongs to `TailscaleAsyncHTTPClient`; import that adapter to use it. A Hummingbird `Application` served through `TailscaleHummingbird` is already a `Service`; add these owners to it with `addServices(_:)`. Register node/proxy owners before framework services so reverse-order shutdown joins requests before closing their dependencies.
 
 ## Configure ordinary clients
 

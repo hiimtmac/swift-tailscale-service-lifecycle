@@ -123,8 +123,8 @@ public struct ProxyService: Service {
 	private func stopWhenRequested() async {
 		do {
 			try await gracefulShutdown()
-			// Withdraw the endpoint before closing its listener, as HTTPServerService
-			// does. Cancellation instead leaves run's own failure for waiters.
+			// Withdraw the endpoint before closing its listener. Cancellation
+			// instead leaves run's own failure for waiters.
 			await readiness.requestStop()
 		} catch {
 			// The reviewed provider throws CancellationError here. Both graceful
